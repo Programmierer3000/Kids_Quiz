@@ -50,6 +50,10 @@
 
   function render() {
     if (!state) return;
+    byId('open-buzzer').hidden = true;
+    byId('right').hidden = true;
+    byId('wrong').hidden = true;
+    byId('battle-controls').hidden = true;
     byId('show-board').disabled = !state.currentTile || Boolean(state.battle?.active);
     byId('next-question').hidden = !state.series || state.series.number >= state.series.total;
     byId('next-question').disabled = !state.answerRevealed;
@@ -113,7 +117,7 @@
     byId('audio-controls').hidden = state.question?.type !== 'audio' || !state.question.media;
     byId('play-original').hidden = !state.answerRevealed;
     const battleQuestion = state.currentTile?.categoryIndex === 0 && state.question?.type === 'list';
-    byId('battle-controls').hidden = !battleQuestion;
+    byId('battle-controls').hidden = true;
     byId('battle-controls').querySelector('label').hidden = Boolean(state.battle?.active);
     byId('battle-duration').hidden = Boolean(state.battle?.active);
     byId('start-battle').hidden = Boolean(state.battle);
@@ -133,9 +137,9 @@
           : `${state.battle.currentPlayer} ist an der Reihe (${state.battle.timeLeft} Sek.) · ${state.battle.answers.length} Antworten`
         : state.battle.winner ? `Gewonnen: ${state.battle.winner}` : 'Runde beendet.'
       : '';
-    byId('open-buzzer').hidden = Boolean(battleQuestion) || imageQuestion;
-    byId('right').hidden = Boolean(battleQuestion) || imageQuestion;
-    byId('wrong').hidden = Boolean(battleQuestion) || imageQuestion;
+    byId('open-buzzer').hidden = true;
+    byId('right').hidden = true;
+    byId('wrong').hidden = true;
     byId('reveal').hidden = Boolean(state.battle?.active);
   }
 })();

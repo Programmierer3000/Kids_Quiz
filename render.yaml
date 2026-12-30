@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: kids-quiz
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: MOD_KEY
+        generateValue: true

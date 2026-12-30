@@ -20,7 +20,7 @@
 .join-qr img { width: clamp(3.5rem, 6vw, 5.5rem); aspect-ratio: 1; border-radius: .2rem; background: var(--color-light); image-rendering: pixelated; }
 .join-qr strong, .join-qr a { display: block; color: var(--color-gold-bright); font-size: clamp(.8rem, .9vw, 1rem); text-align: left; }
 .join-qr a { margin-top: .2rem; color: var(--color-ink); overflow-wrap: anywhere; }
-.stage-content { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) clamp(19rem, 30vw, 36rem); gap: var(--space-3); flex: 1; min-height: 0; padding: var(--space-3) var(--space-4) var(--space-4); }
+.stage-content { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); flex: 1; min-height: 0; padding: var(--space-3) var(--space-4) var(--space-4); }
 .game-area { display: flex; min-width: 0; min-height: 0; }
 .score-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: clamp(.65rem, 1.2vw, 1.2rem); border: 2px solid var(--color-score-outline); border-radius: var(--radius-card); background: var(--color-score-background); box-shadow: var(--space-category-shadow); }
 .score-heading { display: flex; align-items: center; justify-content: space-around; gap: var(--space-1); text-align: center; color: var(--color-gold); }
