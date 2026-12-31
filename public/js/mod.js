@@ -56,12 +56,26 @@
       byId('mod-category').textContent = state.categories[categoryIndex];
       byId('mod-value').textContent = '★'.repeat(levelIndex + 1);
       byId('mod-prompt').textContent = state.question.question;
+      QuizUI.renderIllustration(
+        state.question.image,
+        byId('mod-image'),
+        byId('mod-image-credit'),
+        byId('mod-image-source'),
+        byId('mod-image-license')
+      );
       byId('mod-answer').textContent = `Lösung: ${state.question.answer}`;
       byId('mod-answer').hidden = false;
     } else {
       byId('mod-category').textContent = 'Noch keine Frage gewählt';
       byId('mod-value').textContent = '';
       byId('mod-prompt').textContent = 'Wähle ein Feld auf dem Spielfeld.';
+      QuizUI.renderIllustration(
+        null,
+        byId('mod-image'),
+        byId('mod-image-credit'),
+        byId('mod-image-source'),
+        byId('mod-image-license')
+      );
       byId('mod-answer').textContent = '';
       byId('mod-answer').hidden = true;
     }

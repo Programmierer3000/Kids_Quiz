@@ -22,7 +22,7 @@ Das Repository als Blueprint auf Render bereitstellen. Der Blueprint erzeugt `MO
 
 ## Fragen anpassen
 
-Fragen stehen in `data/questions.json`. Jede Kategorie hat fünf Fragen für die fünf Sternstufen. Pro Frage werden `question` und `answer` eingetragen. Formuliere kurze Fragen und Antworten, die sich gut laut vorlesen lassen.
+Fragen stehen in `data/questions.json`. Jede Kategorie hat fünf Fragen für die fünf Sternstufen. Pro Frage werden `question`, `answer` und ein `image`-Objekt mit `src`, `alt`, `credit`, `source`, `license` und `licenseUrl` eingetragen. Bilder liegen in `public/media/questions/`; Bildnachweis und Lizenz werden unter dem Bild angezeigt.
 
 ## Spielstand
 

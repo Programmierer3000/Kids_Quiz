@@ -185,6 +185,7 @@ function createGame(questions, initialState) {
         question: currentQuestion.question,
         answer: view === 'mod' || state.answerRevealed ? currentQuestion.answer : null,
         notes: view === 'mod' ? currentQuestion.notes || '' : null,
+        image: currentQuestion.image || null,
         media: currentQuestion.media || null,
         mediaReversed: Boolean(currentQuestion.mediaReversed),
         items: view === 'mod' || state.answerRevealed ? currentQuestion.items || null : null

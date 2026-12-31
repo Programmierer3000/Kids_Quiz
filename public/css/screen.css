@@ -19,6 +19,9 @@
 .question-view { display: grid; flex: 1; align-content: center; justify-items: center; min-width: 0; padding: clamp(1rem, 4vw, 4rem); text-align: center; animation: appear .35s ease both; }
 .question-view .eyebrow { margin: 0 0 1.2rem; font-size: clamp(1.1rem, 2vw, 1.8rem); }
 .question-view h2 { max-width: 24ch; margin: 0; font: 900 var(--font-stage-question) var(--font-display); line-height: 1.2; }
+.question-image { display: block; max-width: min(100%, 38rem); max-height: 34vh; margin: 1rem auto 0; border: 3px solid #8588dc; border-radius: 1.2rem; object-fit: contain; box-shadow: 0 .5rem 1.2rem #0005; }
+.image-credit { margin: .35rem 0 0; color: var(--color-muted); font-size: .75rem; }
+.image-credit a { color: inherit; }
 .question-answer { max-width: 85%; margin: 2rem 0 0; padding: .6em 1em; border: 3px solid #8ce2b4; border-radius: 1.2rem; color: #173a4b; background: #a6f0c4; font: 900 clamp(1.8rem, 4vw, 3.5rem) var(--font-display); }
 .confetti-layer, .celebration-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 .celebration-layer { z-index: 20; }

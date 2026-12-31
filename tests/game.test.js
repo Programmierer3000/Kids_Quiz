@@ -14,24 +14,33 @@ test('Das Quiz hat genau die zwei kurzen Kategorien Bibel und Tiere', () => {
     for (const question of category.questions) {
       assert.equal(question.type, 'text');
       assert.ok(question.question.length <= 110);
-      assert.ok(question.answer.length <= 30);
+      assert.ok(question.answer.length <= 100);
       assert.equal(question.series, undefined);
+      assert.match(question.question, /^\p{Extended_Pictographic}/u);
+      assert.ok(question.image.src);
+      assert.ok(question.image.alt);
+      assert.ok(question.image.credit);
+      assert.ok(question.image.source);
+      assert.ok(question.image.license);
+      assert.ok(question.image.licenseUrl);
+      assert.equal(fs.existsSync(path.join(__dirname, '..', 'public', question.image.src.slice(1))), true);
     }
   }
 });
 
 test('Die Moderation sieht die Lösung vorab, der Hauptscreen erst nach dem Aufdecken', () => {
   const game = createGame(questions);
-  assert.equal(game.dispatch('tile', { categoryIndex: 0, levelIndex: 2 }).ok, true);
+  assert.equal(game.dispatch('tile', { categoryIndex: 0, levelIndex: 1 }).ok, true);
 
-  assert.equal(game.snapshot('mod').question.question, 'Wie hieß das Baby, das in Bethlehem in einer Krippe lag?');
-  assert.equal(game.snapshot('mod').question.answer, 'Jesus');
+  assert.equal(game.snapshot('mod').question.question, '⭐ Wo wurde Jesus geboren?');
+  assert.equal(game.snapshot('mod').question.answer, 'Jesus wurde in Bethlehem geboren.');
+  assert.equal(game.snapshot('mod').question.image.src, '/media/questions/nativity.jpg');
   assert.equal(game.snapshot('screen').question.answer, null);
 
   assert.equal(game.dispatch('reveal').ok, true);
-  assert.equal(game.snapshot('screen').question.answer, 'Jesus');
-  assert.equal(game.snapshot('screen').board['0-2'], 'played');
-  assert.deepEqual(game.snapshot('screen').tileEffect, { id: 1, categoryIndex: 0, levelIndex: 2 });
+  assert.equal(game.snapshot('screen').question.answer, 'Jesus wurde in Bethlehem geboren.');
+  assert.equal(game.snapshot('screen').board['0-1'], 'played');
+  assert.deepEqual(game.snapshot('screen').tileEffect, { id: 1, categoryIndex: 0, levelIndex: 1 });
 });
 
 test('Zurück zum Spielfeld behält aufgedeckte Fragen als gespielt', () => {

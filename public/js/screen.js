@@ -55,6 +55,13 @@
     byId('question-category').textContent =
       `${state.categories[categoryIndex]} · ${'★'.repeat(levelIndex + 1)}`;
     byId('question-prompt').textContent = state.question?.question || '';
+    QuizUI.renderIllustration(
+      state.question?.image,
+      byId('question-image'),
+      byId('question-image-credit'),
+      byId('question-image-source'),
+      byId('question-image-license')
+    );
     byId('question-answer').hidden = !state.answerRevealed;
     byId('question-answer').textContent = state.answerRevealed
       ? state.question?.answer || ''

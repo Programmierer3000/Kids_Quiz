@@ -2,21 +2,141 @@
   {
     "name": "Bibel",
     "questions": [
-      { "type": "text", "question": "Wer baute ein großes Boot, damit seine Familie und viele Tiere vor der Flut sicher waren?", "answer": "Noah" },
-      { "type": "text", "question": "Wer wurde von einem großen Fisch verschluckt?", "answer": "Jona" },
-      { "type": "text", "question": "Wie hieß das Baby, das in Bethlehem in einer Krippe lag?", "answer": "Jesus" },
-      { "type": "text", "question": "Wer besiegte den Riesen Goliat mit einem Stein?", "answer": "David" },
-      { "type": "text", "question": "Wie hieß der Mann, der betete, als er bei den Löwen in der Grube war?", "answer": "Daniel" }
+      {
+        "type": "text",
+        "question": "🚢 Wer baute ein großes Schiff, um Tiere zu retten?",
+        "answer": "Noah baute die Arche.",
+        "image": {
+          "src": "/media/questions/noah-ark.jpg",
+          "alt": "Eine alte Buchillustration zeigt Tiere auf dem Weg in die Arche.",
+          "credit": "Walters Art Museum Illuminated Manuscripts — The Animals Enter Noah's Ark",
+          "source": "https://www.flickr.com/photos/39699193@N03/5428421599",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      },
+      {
+        "type": "text",
+        "question": "⭐ Wo wurde Jesus geboren?",
+        "answer": "Jesus wurde in Bethlehem geboren.",
+        "image": {
+          "src": "/media/questions/nativity.jpg",
+          "alt": "Eine kleine Krippenszene mit Maria, Josef und dem Jesuskind.",
+          "credit": "JL Colmena — A small nativity scene",
+          "source": "https://wordpress.org/photos/photo/7926763842/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      },
+      {
+        "type": "text",
+        "question": "🪨 Wer besiegte einen Riesen?",
+        "answer": "David besiegte Goliath.",
+        "image": {
+          "src": "/media/questions/david-goliath.jpg",
+          "alt": "Eine mittelalterliche Buchillustration zeigt David und Goliath.",
+          "credit": "Unbekannter Künstler — David and Goliath",
+          "source": "https://commons.wikimedia.org/wiki/File:Illustration-david-and-goliath.jpg",
+          "license": "Public Domain Mark 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+        }
+      },
+      {
+        "type": "text",
+        "question": "🐋 Wer wurde von einem großen Fisch verschluckt?",
+        "answer": "Jona war drei Tage und drei Nächte im Bauch eines großen Fisches.",
+        "image": {
+          "src": "/media/questions/jonah.jpg",
+          "alt": "Eine historische Zeichnung zeigt Jona und einen großen Fisch.",
+          "credit": "Gustave Doré — Jonah and the whale",
+          "source": "https://commons.wikimedia.org/wiki/File:Jonah_and_the_whale_(89471723).jpg",
+          "license": "Public Domain Mark 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+        }
+      },
+      {
+        "type": "text",
+        "question": "🐑 Was war David von Beruf?",
+        "answer": "Hirte & König",
+        "image": {
+          "src": "/media/questions/shepherd.jpg",
+          "alt": "Eine alte Miniaturmalerei zeigt einen Hirten bei einer Schafherde.",
+          "credit": "Walters Art Museum Illuminated Manuscripts — Joseph shepherds a flock",
+          "source": "https://www.flickr.com/photos/39699193@N03/5781209889",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      }
     ]
   },
   {
     "name": "Tiere",
     "questions": [
-      { "type": "text", "question": "Welches Tier macht Miau?", "answer": "Die Katze" },
-      { "type": "text", "question": "Welches Tier macht Wuff?", "answer": "Der Hund" },
-      { "type": "text", "question": "Welches große Tier hat einen langen Rüssel?", "answer": "Der Elefant" },
-      { "type": "text", "question": "Welches Tier macht Muh und gibt Milch?", "answer": "Die Kuh" },
-      { "type": "text", "question": "Welches Tier hat lange Ohren und hoppelt?", "answer": "Der Hase" }
+      {
+        "type": "text",
+        "question": "🕷️ Wie viele Beine hat eine Spinne?",
+        "answer": "Spinnen haben acht Beine.",
+        "image": {
+          "src": "/media/questions/spider.jpg",
+          "alt": "Eine gelbe Gartenspinne sitzt in ihrem Netz.",
+          "credit": "Deisy Mendoza (Hmendoza356) — Yellow garden spider zig zag web",
+          "source": "https://commons.wikimedia.org/wiki/File:Yellow_garden_spider_zig_zag_web.jpg",
+          "license": "CC BY 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+        }
+      },
+      {
+        "type": "text",
+        "question": "🐧 Kann ein Pinguin fliegen wie ein Adler?",
+        "answer": "Pinguine können nicht fliegen, sondern sehr gut schwimmen.",
+        "image": {
+          "src": "/media/questions/penguin.jpg",
+          "alt": "Mehrere Kaiserpinguine stehen zusammen.",
+          "credit": "Rawpixel — Group emperor penguin standing",
+          "source": "https://www.rawpixel.com/image/6038093/photo-image-public-domain-black-mountain",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      },
+      {
+        "type": "text",
+        "question": "🦘 Welches Tier hüpft und trägt sein Baby im Beutel?",
+        "answer": "Das Känguru trägt sein Junges im Beutel.",
+        "image": {
+          "src": "/media/questions/kangaroo.jpg",
+          "alt": "Ein Känguru-Junges schaut aus dem Beutel seiner Mutter.",
+          "credit": "Johnscotaus — Baby kangaroo in pouch",
+          "source": "https://commons.wikimedia.org/wiki/File:Baby_kangaroo_in_pouch.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      },
+      {
+        "type": "text",
+        "question": "🦒 Welches Tier hat einen langen Hals und frisst Blätter von hohen Bäumen?",
+        "answer": "Die Giraffe hat einen sehr langen Hals.",
+        "image": {
+          "src": "/media/questions/giraffe.jpg",
+          "alt": "Eine Giraffe frisst Blätter von einem Baum.",
+          "credit": "Rawpixel — Giraffe eating leaves",
+          "source": "https://www.rawpixel.com/image/3286772/free-photo-image-animal-brown-background-cc0",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      },
+      {
+        "type": "text",
+        "question": "🦫 Welches Tier baut einen Damm im Wasser?",
+        "answer": "Biber.",
+        "image": {
+          "src": "/media/questions/beaver.jpg",
+          "alt": "Ein Biber am Wasser.",
+          "credit": "U.S. Fish and Wildlife Service — Beaver",
+          "source": "https://commons.wikimedia.org/wiki/File:Beaver.jpg",
+          "license": "Public Domain (U.S. federal government)",
+          "licenseUrl": "https://www.fws.gov/disclaimer"
+        }
+      }
     ]
   }
 ]
