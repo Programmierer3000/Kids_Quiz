@@ -3,47 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Weihnachtsquiz – Hauptscreen</title>
+  <title>Kids Quiz · Hauptbildschirm</title>
   <link rel="stylesheet" href="/css/shared.css">
   <link rel="stylesheet" href="/css/screen.css">
 </head>
 <body class="screen-page">
   <main id="stage" class="stage">
     <header class="stage-header">
-      <span class="garland" aria-hidden="true">✦ • ✧ • ✦ • ✧ • ✦ • ✧ • ✦</span>
-      <div class="stage-title"><span class="stage-hat" aria-hidden="true"></span><span class="stage-kicker">✦ Ein festlicher Spieleabend ✦</span><h1>Das große Weihnachtsquiz</h1></div>
-      <div class="stage-tools">
-        <div class="screen-audio">
-          <p id="audio-message" role="status">Beamer-Audio wird automatisch vorbereitet.</p>
-        </div>
+      <div class="stage-title">
+        <span class="stage-kicker">RÄTSELN · STAUNEN · WISSEN</span>
+        <h1>Kids Quiz</h1>
       </div>
+      <span class="stage-icons" aria-hidden="true">⭐ 🧩 🚀</span>
     </header>
     <div class="stage-content">
-      <div class="game-area">
-        <section id="board" class="board"></section>
-        <section id="question-view" class="question-view" hidden>
-          <p id="question-category" class="eyebrow"></p>
-          <h2 id="question-prompt"></h2>
-          <div id="media-view"></div>
-          <p id="vote-summary" class="vote-summary" hidden></p>
-          <section id="battle-display" class="battle-display" hidden>
-            <p id="battle-turn"></p>
-            <p id="battle-time"></p>
-            <ul id="battle-answers"></ul>
-            <p id="battle-winner"></p>
-          </section>
-          <p id="question-answer" class="question-answer" hidden></p>
-          <div id="buzz-winner" class="buzz-winner" hidden></div>
-        </section>
-      </div>
+      <section id="board" class="board" aria-label="Spielfeld"></section>
+      <section id="question-view" class="question-view" hidden>
+        <p id="question-category" class="eyebrow"></p>
+        <h2 id="question-prompt"></h2>
+        <p id="question-answer" class="question-answer" hidden></p>
+      </section>
     </div>
-    <div class="winter-snow" aria-hidden="true">
-      <span>❄</span><span>✦</span><span>❅</span><span>❄</span><span>✧</span><span>❅</span><span>✦</span><span>❄</span>
-    </div>
-    <div class="stage-gifts" aria-hidden="true">🎁 &nbsp; 🎄 &nbsp; 🎁</div>
-    <div id="snow-layer" class="snow-layer" aria-hidden="true"></div>
+    <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
   </main>
-  <div id="snowball-layer" class="snowball-layer" aria-hidden="true"></div>
+  <div id="celebration-layer" class="celebration-layer" aria-hidden="true"></div>
   <script src="/socket.io/socket.io.js"></script>
   <script src="/js/shared.js"></script>
   <script src="/js/screen.js"></script>

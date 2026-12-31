@@ -1,8 +1,8 @@
 {
-  "name": "weihnachtsquiz",
+  "name": "kids-quiz",
   "version": "1.0.0",
   "private": true,
-  "description": "Lokales und online spielbares Weihnachtsquiz im Jeopardy-Stil",
+  "description": "Moderiertes Quiz für Kinder von 3 bis 6 Jahren",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "express": "^4.21.2",
-    "qrcode": "^1.5.4",
     "socket.io": "^4.8.1"
   }
 }

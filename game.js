@@ -45,27 +45,40 @@ function createGame(questions, initialState) {
       : ['Battle Royale', 'Bible Trivia', 'Emoji Quiz', 'Song reversed', 'Real oder AI'];
     const remapCategoryIndex = (index) => {
       const categoryName = previousOrder[index];
-      const nextIndex = categoryOrder.indexOf(categoryName);
-      return nextIndex < 0 ? index : nextIndex;
+      return categoryOrder.indexOf(categoryName);
+    };
+    const remapTiles = (tiles = {}) => Object.fromEntries(Object.entries(tiles).flatMap(([key, value]) => {
+      const [categoryIndex, levelIndex] = key.split('-').map(Number);
+      const nextIndex = remapCategoryIndex(categoryIndex);
+      return nextIndex >= 0 && questions[nextIndex]?.questions?.[levelIndex]
+        ? [[`${nextIndex}-${levelIndex}`, value]]
+        : [];
+    }));
+    const remapTile = (tile) => {
+      if (!tile) return null;
+      const categoryIndex = remapCategoryIndex(tile.categoryIndex);
+      return categoryIndex >= 0 && questions[categoryIndex]?.questions?.[tile.levelIndex]
+        ? { ...tile, categoryIndex }
+        : null;
     };
     const savedState = { ...saved };
     delete savedState.settings;
     delete savedState.teams;
     savedState.categoryOrder = categoryOrder;
     if (previousOrder.join('\0') !== categoryOrder.join('\0')) {
-      savedState.board = Object.fromEntries(Object.entries(saved.board || {}).map(([key, value]) => {
-        const [categoryIndex, levelIndex] = key.split('-').map(Number);
-        return [`${remapCategoryIndex(categoryIndex)}-${levelIndex}`, value];
-      }));
-      savedState.seriesProgress = Object.fromEntries(Object.entries(saved.seriesProgress || {}).map(([key, value]) => {
-        const [categoryIndex, levelIndex] = key.split('-').map(Number);
-        return [`${remapCategoryIndex(categoryIndex)}-${levelIndex}`, value];
-      }));
-      if (saved.currentTile) {
-        savedState.currentTile = { ...saved.currentTile, categoryIndex: remapCategoryIndex(saved.currentTile.categoryIndex) };
-      }
-      if (saved.tileEffect) {
-        savedState.tileEffect = { ...saved.tileEffect, categoryIndex: remapCategoryIndex(saved.tileEffect.categoryIndex) };
+      savedState.board = remapTiles(saved.board);
+      savedState.seriesProgress = remapTiles(saved.seriesProgress);
+      savedState.currentTile = remapTile(saved.currentTile);
+      savedState.tileEffect = remapTile(saved.tileEffect);
+      if (!savedState.currentTile) {
+        savedState.buzzerOpen = false;
+        savedState.buzzOrder = [];
+        savedState.buzzedPlayers = [];
+        savedState.answerVotes = {};
+        savedState.currentBuzz = null;
+        savedState.answerRevealed = false;
+        savedState.battle = null;
+        savedState.audio = null;
       }
     }
     return {

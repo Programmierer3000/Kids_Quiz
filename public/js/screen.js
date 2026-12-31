@@ -1,101 +1,21 @@
 (() => {
   const socket = io();
   const byId = (id) => document.getElementById(id);
-  let lastSnow = 0;
-  let audioContext = null;
-  let audioSource = null;
-  let lastAudioCommand = null;
-  let pendingAudioCommand = null;
-  let audioResumePromise = null;
-  let audioBlockedTimer = null;
-  const scoreValues = new Map();
-  const scoreAnimations = new Map();
-  let scoreSignature = null;
-  const tileEffectDuration = 2200;
-  const snowballFlightDuration = 650;
+  const tileEffectDuration = 1800;
+  const starFlightDuration = 600;
   let latestState = null;
-  let hasInitialState = false;
+  let lastCelebration = 0;
   let lastTileEffectId = null;
   let activeTileEffect = null;
   let tileEffectTimers = [];
+  let hasInitialState = false;
+
   socket.on('state', render);
-  document.addEventListener('pointerdown', (event) => {
-    if (event.isTrusted) resumeFromGesture();
-  }, true);
-  document.addEventListener('keydown', (event) => {
-    if (event.isTrusted) resumeFromGesture();
-  }, true);
-  document.addEventListener('visibilitychange', tryResumeAudio);
-  window.addEventListener('pageshow', tryResumeAudio);
-  tryResumeAudio();
-
-  function resumeFromGesture() {
-    resumeAudio(true).then(() => {
-      updateAudioEnabled();
-      runPendingAudioCommand();
-    }).catch(showAudioError);
-  }
-
-  function tryResumeAudio() {
-    resumeAudio().then(() => {
-      updateAudioEnabled();
-      runPendingAudioCommand();
-    }).catch((error) => {
-      showAudioError(error);
-    });
-  }
-
-  function resumeAudio(fromGesture = false) {
-    if (audioContext?.state === 'running') return Promise.resolve();
-    if (audioResumePromise && !fromGesture) return audioResumePromise;
-    audioContext = audioContext || new AudioContext();
-    audioContext.onstatechange = () => {
-      if (audioContext.state === 'running') {
-        updateAudioEnabled();
-        runPendingAudioCommand();
-      } else if (audioContext.state === 'suspended' || audioContext.state === 'interrupted') {
-        scheduleAudioBlockedMessage();
-      }
-    };
-    scheduleAudioBlockedMessage();
-    const resumePromise = audioContext.resume().then(() => {
-      if (audioContext.state !== 'running') throw new Error('Der Browser hat die Tonfreigabe nicht erteilt.');
-    }).finally(() => {
-      if (audioResumePromise === resumePromise) audioResumePromise = null;
-    });
-    audioResumePromise = resumePromise;
-    return audioResumePromise;
-  }
-
-  function scheduleAudioBlockedMessage() {
-    if (audioBlockedTimer !== null) return;
-    audioBlockedTimer = window.setTimeout(() => {
-      audioBlockedTimer = null;
-      if (audioContext && audioContext.state !== 'running') {
-        byId('audio-message').textContent = 'Audio blockiert oder pausiert. Autoplay mit Ton im Browser für diese Seite erlauben.';
-      }
-    }, 1500);
-  }
-
-  function updateAudioEnabled() {
-    if (!audioContext || audioContext.state !== 'running') return;
-    if (audioBlockedTimer !== null) {
-      window.clearTimeout(audioBlockedTimer);
-      audioBlockedTimer = null;
-    }
-    byId('audio-message').textContent = 'Beamer-Audio bereit.';
-  }
-
-  function runPendingAudioCommand() {
-    if (!pendingAudioCommand) return;
-    const command = pendingAudioCommand;
-    pendingAudioCommand = null;
-    runAudioCommand(command);
-  }
 
   function render(state) {
     latestState = state;
-    let launchSnowball = false;
+    let launchStar = false;
+
     if (!hasInitialState) {
       hasInitialState = true;
       lastTileEffectId = state.tileEffect?.id ?? null;
@@ -112,58 +32,33 @@
     } else if (state.tileEffect?.id != null && state.tileEffect.id !== lastTileEffectId) {
       lastTileEffectId = state.tileEffect.id;
       clearTileEffectTimers();
-      byId('snowball-layer').replaceChildren();
+      byId('celebration-layer').replaceChildren();
       activeTileEffect = { ...state.tileEffect, phase: 'flight' };
-      launchSnowball = true;
+      launchStar = true;
     }
 
-    if (state.snow > lastSnow) makeSnow(state.snow - lastSnow);
-    lastSnow = state.snow;
+    if (state.snow < lastCelebration) lastCelebration = 0;
+    if (state.snow > lastCelebration) makeConfetti(state.snow - lastCelebration);
+    lastCelebration = state.snow;
+
     const showBoard = !state.currentTile || Boolean(activeTileEffect);
     byId('board').hidden = !showBoard;
     byId('question-view').hidden = showBoard;
-    if (showBoard) {
-      renderBoard(state, activeTileEffect);
-    } else {
-      renderQuestion(state);
-    }
-    if (launchSnowball) animateSnowball(activeTileEffect);
-    if (state.audio && state.audio.id !== lastAudioCommand) {
-      lastAudioCommand = state.audio.id;
-      if (state.audio.command !== 'stop' && (!audioContext || audioContext.state !== 'running')) {
-        pendingAudioCommand = state.audio;
-        byId('audio-message').textContent = 'Song startet …';
-        tryResumeAudio();
-      } else {
-        pendingAudioCommand = null;
-        runAudioCommand(state.audio);
-      }
-    }
+    if (showBoard) renderBoard(state, activeTileEffect);
+    else renderQuestion(state);
+    if (launchStar) animateStar(activeTileEffect);
   }
 
   function renderQuestion(state) {
     if (!state.currentTile) return;
     const { categoryIndex, levelIndex } = state.currentTile;
-    byId('question-category').textContent = `${state.categories[categoryIndex]} · ${([100, 200, 300, 400, 500][levelIndex])} Punkte${state.series ? ` · Frage ${state.series.number}/${state.series.total}` : ''}`;
+    byId('question-category').textContent =
+      `${state.categories[categoryIndex]} · ${'★'.repeat(levelIndex + 1)}`;
     byId('question-prompt').textContent = state.question?.question || '';
     byId('question-answer').hidden = !state.answerRevealed;
-    byId('question-answer').textContent = state.answerRevealed ? state.question?.answer || '' : '';
-    byId('vote-summary').hidden = !state.answerSummary;
-    byId('vote-summary').textContent = state.answerSummary
-      ? `Abstimmung · Real: ${state.answerSummary.Real} · AI: ${state.answerSummary.AI}`
+    byId('question-answer').textContent = state.answerRevealed
+      ? state.question?.answer || ''
       : '';
-    renderBattle(state);
-    byId('buzz-winner').hidden = !state.currentBuzz;
-    byId('buzz-winner').textContent = state.currentBuzz ? `✦ ${state.currentBuzz} buzzert zuerst! ✦` : '';
-    const media = byId('media-view');
-    media.replaceChildren();
-    if (state.question?.media && state.question.type === 'image') {
-      const image = document.createElement('img');
-      image.src = state.question.media;
-      image.alt = 'Fragebild';
-      image.className = 'question-image';
-      media.append(image);
-    }
   }
 
   function isCurrentTilePlayed(state) {
@@ -185,7 +80,7 @@
     }, delay));
   }
 
-  function animateSnowball(effect) {
+  function animateStar(effect) {
     const key = `${effect.categoryIndex}-${effect.levelIndex}`;
     const target = byId('board').querySelector(`[data-tile-key="${key}"]`);
     if (!target) {
@@ -196,196 +91,84 @@
     }
 
     const targetRect = target.getBoundingClientRect();
-    const sourceRect = byId('scoreboard').getBoundingClientRect();
     const stageRect = byId('stage').getBoundingClientRect();
-    const sourceX = sourceRect.width ? sourceRect.left + sourceRect.width / 2 : stageRect.left + stageRect.width / 2;
-    const sourceY = sourceRect.height ? sourceRect.top + sourceRect.height / 2 : stageRect.top + stageRect.height * .18;
+    const sourceX = stageRect.left + stageRect.width / 2;
+    const sourceY = stageRect.top + stageRect.height * .15;
     const targetX = targetRect.left + targetRect.width / 2;
     const targetY = targetRect.top + targetRect.height / 2;
-    const snowball = document.createElement('span');
-    snowball.className = 'snowball-projectile';
-    snowball.textContent = '❄';
-    snowball.style.left = `${sourceX}px`;
-    snowball.style.top = `${sourceY}px`;
-    snowball.style.setProperty('--travel-x', `${targetX - sourceX}px`);
-    snowball.style.setProperty('--travel-y', `${targetY - sourceY}px`);
-    byId('snowball-layer').append(snowball);
-    window.setTimeout(() => snowball.remove(), snowballFlightDuration + 80);
+    const star = document.createElement('span');
+    star.className = 'star-projectile';
+    star.textContent = '★';
+    star.style.left = `${sourceX}px`;
+    star.style.top = `${sourceY}px`;
+    star.style.setProperty('--travel-x', `${targetX - sourceX}px`);
+    star.style.setProperty('--travel-y', `${targetY - sourceY}px`);
+    byId('celebration-layer').append(star);
+    window.setTimeout(() => star.remove(), starFlightDuration + 80);
 
     tileEffectTimers.push(window.setTimeout(() => {
       if (activeTileEffect?.id !== effect.id) return;
       activeTileEffect.phase = 'impact';
       render(latestState);
-      makeSnowImpact(targetX, targetY);
-    }, snowballFlightDuration));
+      makeCelebrationBurst(targetX, targetY);
+    }, starFlightDuration));
     scheduleTileEffectEnd(effect.id, tileEffectDuration);
-  }
-
-  async function loadJoinQr() {
-    const message = byId('join-qr-message');
-    try {
-      const response = await fetch('/api/join-qr');
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const result = await response.json();
-      if (typeof result.qrCode !== 'string' || typeof result.joinUrl !== 'string') {
-        throw new Error('Ungültige QR-Code-Antwort vom Server.');
-      }
-      const image = byId('join-qr-image');
-      image.src = result.qrCode;
-      image.hidden = false;
-      message.textContent = 'Mit Handy scannen';
-      const link = byId('join-url');
-      link.href = result.joinUrl;
-      link.textContent = new URL(result.joinUrl).host;
-      link.hidden = false;
-    } catch (error) {
-      message.textContent = 'QR-Code konnte nicht geladen werden.';
-      console.error('Beitritts-QR-Code konnte nicht geladen werden:', error);
-    }
-  }
-
-  function renderBattle(state) {
-    const display = byId('battle-display');
-    display.hidden = !state.battle;
-    if (!state.battle) return;
-    const battle = state.battle;
-    byId('battle-turn').textContent = battle.active
-      ? battle.awaitingReview ? `${battle.currentPlayer}: Antwort wird geprüft` : `${battle.currentPlayer} ist am Zug · ${battle.timeLeft} Sekunden`
-      : 'Battle Royale beendet';
-    byId('battle-time').textContent = battle.active
-      ? `Reihenfolge: ${battle.order.join(' → ')}`
-      : '';
-    byId('battle-winner').textContent = battle.winner
-      ? `Gewonnen: ${battle.winner}`
-      : battle.active ? '' : 'Keine Person hat gewonnen.';
-    const answers = byId('battle-answers');
-    answers.replaceChildren(...battle.answers.map((answer) => {
-      const item = document.createElement('li');
-      item.textContent = `${answer.player}: ${answer.text}`;
-      return item;
-    }));
-  }
-
-  function runAudioCommand(command) {
-    playAudioCommand(command).catch((error) => {
-      if (command.id === lastAudioCommand) showAudioError(error);
-    });
-  }
-
-  async function playAudioCommand(command) {
-    if (audioSource) {
-      audioSource.stop();
-      audioSource = null;
-    }
-    if (command.command === 'stop') {
-      byId('audio-message').textContent = audioContext?.state === 'running' ? 'Wiedergabe gestoppt.' : '';
-      return;
-    }
-    if (!audioContext || audioContext.state !== 'running') {
-      pendingAudioCommand = command;
-      tryResumeAudio();
-      return;
-    }
-    byId('audio-message').textContent = 'Audiodatei wird geladen …';
-    const response = await fetch(command.media);
-    if (!response.ok) throw new Error(`Audiodatei konnte nicht geladen werden: ${response.status}`);
-    const buffer = await audioContext.decodeAudioData(await response.arrayBuffer());
-    if (command.id !== lastAudioCommand) return;
-    if (audioContext.state !== 'running') {
-      pendingAudioCommand = command;
-      tryResumeAudio();
-      return;
-    }
-    const reverseBuffer = (command.command === 'reverse') !== command.mediaReversed;
-    if (reverseBuffer) {
-      for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
-        buffer.getChannelData(channel).reverse();
-      }
-    }
-    const source = audioContext.createBufferSource();
-    audioSource = source;
-    source.buffer = buffer;
-    source.connect(audioContext.destination);
-    source.onended = () => {
-      if (audioSource === source) {
-        audioSource = null;
-        byId('audio-message').textContent = 'Wiedergabe beendet.';
-      }
-    };
-    source.start();
-    byId('audio-message').textContent = command.command === 'reverse' ? 'Rückwärtswiedergabe läuft.' : 'Originalwiedergabe läuft.';
-  }
-
-  function showAudioError(error) {
-    byId('audio-message').textContent = `Audiofehler: ${error.message}`;
-  }
-
-  function animateScore(scoreKey, from, to) {
-    const card = Array.from(byId('scoreboard').querySelectorAll('[data-score-key]'))
-      .find((candidate) => candidate.dataset.scoreKey === scoreKey);
-    const element = card?.querySelector('strong');
-    if (!element) return;
-    const previousFrame = scoreAnimations.get(scoreKey);
-    if (previousFrame) cancelAnimationFrame(previousFrame);
-    const started = performance.now();
-    const duration = 550;
-    function frame(now) {
-      if (!element.isConnected) return;
-      const progress = Math.min(1, (now - started) / duration);
-      const eased = 1 - (1 - progress) ** 3;
-      element.textContent = QuizUI.formatPoints(Math.round(from + (to - from) * eased));
-      if (progress < 1) scoreAnimations.set(scoreKey, requestAnimationFrame(frame));
-      else scoreAnimations.delete(scoreKey);
-    }
-    scoreAnimations.set(scoreKey, requestAnimationFrame(frame));
   }
 
   function renderBoard(state, effect = null) {
     const board = byId('board');
     const targetKey = effect ? `${effect.categoryIndex}-${effect.levelIndex}` : null;
-    const markup = state.categories.map((category, column) => {
-      const tiles = [100, 200, 300, 400, 500].map((points, row) => {
+    board.innerHTML = state.categories.map((category, column) => {
+      const tiles = Array.from({ length: 5 }, (_, row) => {
         const key = `${column}-${row}`;
-        const isPlayed = state.board[key] === 'played' && !(key === targetKey && effect.phase === 'flight');
-        const impacted = key === targetKey && effect.phase === 'impact';
-        return `<div class="tile ${isPlayed ? 'played' : ''}${impacted ? ' tile-impact' : ''}" data-tile-key="${key}">${isPlayed ? '' : points}</div>`;
+        const isPlayed = state.board[key] === 'played' &&
+          !(key === targetKey && effect?.phase === 'flight');
+        const impacted = key === targetKey && effect?.phase === 'impact';
+        const stars = '★'.repeat(row + 1);
+        const label = `${QuizUI.escapeHtml(category)}, Stufe ${row + 1}`;
+        return `<div class="tile ${isPlayed ? 'played' : ''}${impacted ? ' tile-impact' : ''}" aria-label="${label}" data-tile-key="${key}">${isPlayed ? '' : stars}</div>`;
       }).join('');
       return `<section class="category"><h2>${QuizUI.escapeHtml(category)}</h2>${tiles}</section>`;
     }).join('');
-    if (board.innerHTML !== markup) board.innerHTML = markup;
   }
 
-  function makeSnowImpact(x, y) {
-    const layer = byId('snowball-layer');
-    const flakes = 8;
-    for (let index = 0; index < flakes; index += 1) {
-      const angle = (Math.PI * 2 * index) / flakes;
+  function makeCelebrationBurst(x, y) {
+    const layer = byId('celebration-layer');
+    const pieces = 10;
+    const symbols = ['★', '✦', '●', '◆', '▲'];
+    const colors = ['#ffd34e', '#54dbf2', '#ff6a8a', '#45d6a0', '#a69cff'];
+    for (let index = 0; index < pieces; index += 1) {
+      const angle = (Math.PI * 2 * index) / pieces;
       const distance = 28 + Math.random() * 32;
-      const flake = document.createElement('span');
-      flake.className = 'snow-impact-flake';
-      flake.textContent = index % 2 ? '✦' : '❄';
-      flake.style.left = `${x}px`;
-      flake.style.top = `${y}px`;
-      flake.style.setProperty('--burst-x', `${Math.cos(angle) * distance}px`);
-      flake.style.setProperty('--burst-y', `${Math.sin(angle) * distance}px`);
-      layer.append(flake);
-      window.setTimeout(() => flake.remove(), 750);
+      const piece = document.createElement('span');
+      piece.className = 'celebration-piece';
+      piece.textContent = symbols[index % symbols.length];
+      piece.style.color = colors[index % colors.length];
+      piece.style.left = `${x}px`;
+      piece.style.top = `${y}px`;
+      piece.style.setProperty('--burst-x', `${Math.cos(angle) * distance}px`);
+      piece.style.setProperty('--burst-y', `${Math.sin(angle) * distance}px`);
+      layer.append(piece);
+      window.setTimeout(() => piece.remove(), 750);
     }
   }
 
-  function makeSnow(count) {
-    const layer = byId('snow-layer');
+  function makeConfetti(count) {
+    const layer = byId('confetti-layer');
     const amount = Math.min(count * 18, 60);
+    const symbols = ['★', '✦', '●', '◆'];
+    const colors = ['#ffd34e', '#54dbf2', '#ff6a8a', '#45d6a0', '#a69cff'];
     for (let index = 0; index < amount; index += 1) {
-      const flake = document.createElement('span');
-      flake.className = 'snowflake';
-      flake.textContent = Math.random() > .5 ? '❄' : '✦';
-      flake.style.left = `${Math.random() * 100}%`;
-      flake.style.fontSize = `${8 + Math.random() * 15}px`;
-      flake.style.setProperty('--drift', `${Math.random() * 140 - 70}px`);
-      flake.style.animationDuration = `${2.5 + Math.random() * 2.5}s`;
-      layer.append(flake);
-      window.setTimeout(() => flake.remove(), 5200);
+      const piece = document.createElement('span');
+      piece.className = 'confetti-bit';
+      piece.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      piece.style.color = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.left = `${Math.random() * 100}%`;
+      piece.style.fontSize = `${8 + Math.random() * 15}px`;
+      piece.style.setProperty('--drift', `${Math.random() * 140 - 70}px`);
+      piece.style.animationDuration = `${2.5 + Math.random() * 2.5}s`;
+      layer.append(piece);
+      window.setTimeout(() => piece.remove(), 5200);
     }
   }
 })();

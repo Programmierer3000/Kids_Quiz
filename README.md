@@ -1,6 +1,6 @@
-# Weihnachtsquiz
+# Kids Quiz
 
-Ein Jeopardy-Weihnachtsquiz mit Hauptscreen und Moderator-Ansicht. Die Kinder antworten mündlich; es gibt keine Handy-Teilnahme oder Buzzer. Node.js 18 oder neuer wird benötigt.
+Ein einfaches Quiz für Kinder von 3 bis 6 Jahren mit zwei Kategorien: **Bibel** und **Tiere**. Es gibt nur einen Hauptbildschirm und eine geschützte Moderationsseite. Die Kinder rufen ihre Antworten; sie brauchen weder ein Handy noch ein eigenes Konto.
 
 ## Lokal starten
 
@@ -9,50 +9,21 @@ npm install
 npm start
 ```
 
-Danach im Browser öffnen:
+- Hauptbildschirm: `http://localhost:3000/` oder `http://localhost:3000/screen`
+- Moderation: `http://localhost:3000/mod?key=kidsquiz`
 
-- Startseite: `http://localhost:3000/`
-- Hauptscreen/Beamer: `http://localhost:3000/screen`
-- Moderator: `http://localhost:3000/mod?key=weihnachten`
+Die Moderation wählt eine Frage, hört die Zurufe der Kinder und deckt danach die Lösung auf. Die Lösung wird vor dem Aufdecken nur auf der Moderationsseite angezeigt. Die fünf Sternstufen zeigen den Schwierigkeitsgrad; es gibt keine Spieler- oder Teamwertung.
 
-Der Moderator-Schlüssel lässt sich mit `MOD_KEY` ändern; der Port kann über `PORT` gesetzt werden. Zum Prüfen der Spiellogik: `npm test`.
+Der lokale Moderator-Schlüssel lässt sich mit `MOD_KEY` ändern; der Port kann über `PORT` gesetzt werden. Zum Prüfen: `npm test`.
 
-Unter Windows den Hauptscreen mit Ton über `.\scripts\open-screen-with-audio.ps1` starten. Das Skript öffnet Chrome oder Edge mit erlaubtem Audio-Autoplay in einem eigenen Browserprofil; dadurch kann ein Lied direkt durch die Moderation gestartet werden. Für eine andere Server-Adresse die URL als Parameter übergeben, zum Beispiel `.\scripts\open-screen-with-audio.ps1 -Url "https://dein-quiz.example.com/screen"`. Der Server muss bereits laufen.
+## Render
 
-## Hosting auf Render
-
-1. Das Projekt als Node-Web-Service mit dem Repository verbinden.
-2. Build Command: `npm install`; Start Command: `npm start`.
-3. Als Umgebungsvariable `MOD_KEY` einen eigenen geheimen Schlüssel setzen. Render stellt `PORT` automatisch bereit.
-4. Nach dem Deploy sind `/`, `/screen` und `/mod?key=<MOD_KEY>` unter der Render-Service-URL verfügbar.
+Das Repository als Blueprint auf Render bereitstellen. Der Blueprint erzeugt `MOD_KEY` automatisch; den Wert findest du im Render-Dashboard unter **Environment**. Für die Moderation die Service-Adresse mit `/mod?key=<MOD_KEY>` öffnen. Den Schlüssel nicht öffentlich teilen. Render stellt `PORT` automatisch bereit.
 
 ## Fragen anpassen
 
-Fragen stehen in `data/questions.json`, gruppiert nach fünf Kategorien mit je fünf Stufen. Bible Trivia und Emoji Quiz enthalten pro Stufe eine `series`-Liste aus Paaren `[Frage, Antwort]`. Mediadateien können unter `public/media/` abgelegt und mit einem Pfad wie `/media/datei.mp3` referenziert werden.
+Fragen stehen in `data/questions.json`. Jede Kategorie hat fünf Fragen für die fünf Sternstufen. Pro Frage werden `question` und `answer` eingetragen. Formuliere kurze Fragen und Antworten, die sich gut laut vorlesen lassen.
 
-Bei Bible Trivia, Emoji Quiz und Real oder AI werden alle Fragen einer Stufe nacheinander gespielt. Jede richtige Antwort gibt den Kachelwert; eine falsche Antwort zieht wie bisher den Kachelwert ab. Nach „Richtig“ oder „Antwort zeigen“ führt „Nächste Frage“ zur nächsten Frage. Erst die letzte aufgelöste Frage markiert die Kachel als gespielt. Der Fortschritt wird gespeichert; über „Zurück zum Spielfeld“ kann die Serie pausiert und durch erneute Auswahl der Kachel fortgesetzt werden.
+## Spielstand
 
-„Song reversed“ ist die letzte Kategorie. Stufe 1 enthält „All I Want for Christmas Is You“, „Go Tell It on the Mountain“ und „Last Christmas“; Stufe 2 „Feliz Navidad“, „Jingle Bells“ und „Rockin' Around the Christmas Tree“; Stufe 3 „O Holy Night“, „Joy to the World“ und „It's Beginning to Look a Lot Like Christmas“. Stufe 4 enthält „Carol of the Bells“ und Stufe 5 „Here Comes Santa Claus“. Die Songs einer Stufe werden nacheinander gespielt und aufgelöst.
-
-Die Audiodateien liegen unter `public/media/songs/`. Die mit `_reversed` angelieferten Dateien werden für die Challenge direkt abgespielt; „Here Comes Santa Claus“ wird für die Challenge im Browser umgekehrt. Nach „Antwort zeigen“ kann die Moderation über „Original abspielen“ die normale Fassung hören. Die Moderation startet und stoppt die Wiedergabe auf ihrer eigenen Seite; gehört wird sie auf dem Hauptscreen. Für sofortigen Start ohne Klick muss der Hauptscreen mit erlaubtem Audio-Autoplay geöffnet sein; unter Windows übernimmt das `.\scripts\open-screen-with-audio.ps1`.
-
-### Eigene Songs einbauen
-
-1. Eine Audiodatei, für deren Nutzung du die notwendigen Rechte hast, als MP3 oder WAV unter `public/media/songs/` ablegen.
-2. In `data/questions.json` in der Kategorie „Song reversed“ ein Serien-Element bearbeiten: `question`, `answer` und `media` anpassen. `mediaReversed` auf `true` setzen, wenn die Datei bereits rückwärts abgespielt werden soll; sonst `false`. JSON-Kommas und Anführungszeichen beachten.
-3. Den Server nach Änderungen an den Fragen neu starten. Für Render die Audiodatei und die geänderte JSON-Datei ins Repository aufnehmen und den neuen Stand deployen. Bei großen Dateien die Größenbeschränkungen des Hostings beachten.
-4. Unter Windows den Hauptscreen mit `.\scripts\open-screen-with-audio.ps1` öffnen, damit Chrome/Edge Audio-Autoplay zulässt. Die Moderation startet und stoppt die Wiedergabe auf ihrer eigenen Seite; gehört wird sie auf dem Hauptscreen. Nach „Antwort zeigen“ ist auch das Original verfügbar. Wenn kein Ton zu hören ist, die Audio-Statusmeldung auf dem Hauptscreen sowie Lautstärke und Audioausgabe des Beamer-Rechners prüfen. Bei „Audio blockiert oder pausiert“ Autoplay mit Ton im Browser für die Seite erlauben oder den Hauptscreen mit dem genannten Skript neu öffnen.
-
-### Bilder für „Real oder AI“
-
-Die Real-Fotos liegen unter `public/media/real/`, die KI-Bilder unter `public/media/ai/`. Unterordner werden ebenfalls durchsucht; damit werden auch `public/media/real/Real Bilder/` und `public/media/ai/KI-Bilder/` verwendet. Lege insgesamt mindestens 15 Bilder in diesen Ordnern ab. Die App mischt Real- und KI-Bilder abwechselnd und ordnet jeder der fünf Punktestufen genau drei davon zu. Die richtige Antwort wird aus dem übergeordneten Ordner (`real` oder `ai`) bestimmt.
-
-Unterstützt werden AVIF, JPEG, JPG, PNG und WebP. Aussagekräftige Dateinamen helfen dabei, die Bilder wiederzuerkennen. Die Bilder werden beim Serverstart eingelesen; starte `npm start` nach dem Hinzufügen oder Umbenennen neu. Sind weniger als 15 Bilder vorhanden, bleiben die betroffenen Punktestufen gesperrt und die Moderation sieht die gefundene Anzahl. Weitere Bilder über die benötigten 15 hinaus bleiben vorerst ungenutzt. Lade nur Bilder hoch, für die du die nötigen Nutzungsrechte hast.
-
-Wenn ein Feld aufgelöst wird, kehrt der Beamer kurz zum Spielfeld zurück: Ein Schneeball trifft das Feld, das anschließend dauerhaft dunkel mit ❄ als gespielt markiert ist. Die Trefferanimation wird bei Neuladen nicht erneut abgespielt.
-
-Mit „Zurück zum Spielfeld“ zeigt die Moderation wieder die Übersicht, ohne gespielte Felder zurückzusetzen. Eine laufende Fragenserie wird pausiert oder eine andere noch nicht aufgelöste Frage nach Bestätigung abgebrochen. Die Kinder nennen Lösungen mündlich; es gibt keine Handy-Teilnahme, Buzzer oder Rangliste.
-
-## Spielstand sichern
-
-Der Server speichert den Spielstand nach Änderungen atomar in `data/game-state.json` und lädt ihn beim Start wieder. Der Speicherort kann über `STATE_PATH` geändert werden. Auf Render ist das Dateisystem standardmäßig nicht dauerhaft; für Erhalt über Deployments hinweg muss ein Persistent Disk eingebunden und `STATE_PATH` auf dessen Mount-Pfad gesetzt werden.
+Der Server speichert den Spielfortschritt atomar in `data/game-state.json`. Bei einem Wechsel auf eine neue Kategorienliste werden alte Spielfelder verworfen. Auf Render ist das Dateisystem standardmäßig nicht dauerhaft; ein Persistent Disk ist nötig, wenn der Spielstand Deployments überleben soll.

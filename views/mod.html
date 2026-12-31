@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kids Quiz · Moderation</title>
+  <link rel="stylesheet" href="/css/shared.css">
+  <link rel="stylesheet" href="/css/mod.css">
+</head>
+<body class="mod-page">
+  <header class="mod-header">
+    <div>
+      <p class="eyebrow">KIDS QUIZ · FÜR KINDER VON 3–6 JAHREN</p>
+      <h1>Moderation</h1>
+    </div>
+    <p id="mod-connection" role="status">Verbinde …</p>
+  </header>
+  <main class="mod-layout">
+    <section class="mod-board-panel">
+      <h2>Spielfeld</h2>
+      <p class="mod-help">Die Kinder rufen ihre Antworten. Mehr Sterne bedeuten eine kniffligere Frage. Decke danach die Lösung auf.</p>
+      <div id="mod-board" class="mod-board"></div>
+    </section>
+    <section id="current-question" class="current-question">
+      <div class="question-meta">
+        <span id="mod-category" class="eyebrow">Noch keine Frage gewählt</span>
+        <strong id="mod-value"></strong>
+      </div>
+      <h2 id="mod-prompt">Wähle ein Feld auf dem Spielfeld.</h2>
+      <p id="mod-answer" class="answer-box" hidden></p>
+    </section>
+  </main>
+  <footer class="control-bar">
+    <div class="control-status">Die Kinder antworten laut – du steuerst das Quiz.</div>
+    <div class="control-buttons">
+      <button id="reveal" class="button button-gold" hidden>Antwort zeigen</button>
+      <button id="show-board" class="button button-dark" disabled>Zurück zum Spielfeld</button>
+      <button id="new-game" class="button button-red">Neues Quiz</button>
+    </div>
+  </footer>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/shared.js"></script>
+  <script src="/js/mod.js"></script>
+</body>
+</html>
